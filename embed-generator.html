@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embedr — WordPress Embed Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #faf7f2;
+  --paper: #f2ede4;
+  --ink: #1a1410;
+  --ink2: #3d352b;
+  --muted: #8c7b6b;
+  --rule: #d4c9b8;
+  --red: #c0392b;
+  --blue: #1a3a5c;
+  --green: #1a5c3a;
+  --yellow: #f5c842;
+}
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.masthead-bar {
+  background: var(--ink);
+  color: var(--cream);
+  text-align: center;
+  padding: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.datebar {
+  border-bottom: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+  padding: 8px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 40px 80px;
+}
+
+.masthead {
+  border-bottom: 4px double var(--ink);
+  padding: 32px 0 20px;
+  text-align: center;
+}
+
+.kicker {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+
+.masthead h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(56px, 10vw, 108px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.masthead .tagline {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 220px 2px 1fr;
+  gap: 0;
+  border-bottom: 3px solid var(--ink);
+}
+
+.col-divider {
+  background: repeating-linear-gradient(to bottom, var(--rule) 0, var(--rule) 4px, transparent 4px, transparent 8px);
+  margin: 0 24px;
+}
+
+.col-left { padding: 32px 0; }
+
+.col-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.platforms-list { list-style: none; }
+.platforms-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 500;
+}
+.platforms-list li:last-child { border-bottom: none; }
+
+.pl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.formats-list { margin-top: 28px; }
+.format-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.format-item::before { content: '→'; color: var(--red); }
+
+.col-right { padding: 32px 0 32px 40px; }
+
+.input-section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.input-section-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.url-field-label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.url-field {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid var(--ink);
+  background: white;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: box-shadow 0.2s;
+}
+.url-field::placeholder { color: #b0a090; }
+.url-field:focus { box-shadow: 4px 4px 0 var(--ink); }
+
+.btn-row { display: flex; gap: 12px; margin-top: 16px; }
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--ink);
+  padding: 14px 32px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+.btn-primary:hover { background: var(--red); border-color: var(--red); transform: translate(-2px,-2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn-primary:active { transform: translate(0,0); box-shadow: none; }
+
+.detect-strip {
+  display: none;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  padding: 10px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink);
+  margin-top: 14px;
+  align-items: center;
+  gap: 10px;
+}
+.detect-strip.show { display: flex; }
+
+.error-strip {
+  display: none;
+  background: white;
+  border: 2px solid var(--red);
+  border-left: 6px solid var(--red);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--red);
+  margin-top: 14px;
+}
+.error-strip.show { display: block; }
+
+.output-wrap {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.45s, transform 0.45s;
+  pointer-events: none;
+  margin-top: 0;
+}
+.output-wrap.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+.output-masthead {
+  background: var(--blue);
+  color: white;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 32px;
+}
+.out-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; }
+.out-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; opacity: 0.7; }
+
+.tab-strip {
+  display: flex;
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  border: none;
+  background: transparent;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+  transition: background 0.15s, color 0.15s;
+}
+.tab-btn:hover { background: var(--cream); color: var(--ink); }
+.tab-btn.active { background: var(--ink); color: var(--cream); }
+
+.code-panel {
+  display: none;
+  background: #fcfaf7;
+  border: 2px solid var(--ink);
+  border-top: none;
+  position: relative;
+}
+.code-panel.active { display: block; }
+
+.code-panel pre {
+  padding: 24px 28px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink2);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.copy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.copy-hint { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); }
+
+.copy-btn {
+  background: white;
+  border: 2px solid var(--ink);
+  padding: 7px 20px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: var(--ink); color: var(--cream); }
+.copy-btn.copied { background: var(--green); border-color: var(--green); color: white; }
+
+.preview-section { margin-top: 24px; border: 2px solid var(--ink); }
+.preview-hd {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.preview-hd::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--red); border-radius: 50%; }
+.preview-bd { background: white; padding: 24px; min-height: 100px; display: flex; align-items: center; justify-content: center; }
+.preview-bd iframe { max-width: 100%; border: none; }
+.preview-placeholder { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); text-align: center; }
+
+.ornament { text-align: center; margin: 48px 0 0; font-size: 20px; color: var(--rule); letter-spacing: 0.4em; }
+
+@media (max-width: 680px) {
+  .wrap { padding: 0 16px 60px; }
+  .columns { grid-template-columns: 1fr; }
+  .col-divider { display: none; }
+  .col-right { padding: 24px 0 0; }
+  .datebar { padding: 8px 16px; font-size: 10px; }
+  .tab-strip { flex-wrap: wrap; }
+  .btn-row { flex-direction: column; }
+  .output-masthead { flex-direction: column; gap: 6px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="masthead-bar">The WordPress Embed Gazette — Est. 2024</div>
+
+<div class="datebar">
+  <span id="todayDate"></span>
+  <span>DIGITAL EDITION</span>
+  <span>FREE TO USE</span>
+</div>
+
+<div class="wrap">
+  <div class="masthead">
+    <div class="kicker">■ The only tool you need ■</div>
+    <h1>Embedr</h1>
+    <div class="tagline">Paste a link. Get your WordPress embed code instantly.</div>
+  </div>
+
+  <div class="columns">
+    <div class="col-left">
+      <div class="col-label">Supported Sources</div>
+      <ul class="platforms-list">
+        <li><span class="pl-dot" style="background:#ff0000"></span>YouTube</li>
+        <li><span class="pl-dot" style="background:#e1306c"></span>Instagram</li>
+        <li><span class="pl-dot" style="background:#1da1f2"></span>Twitter / X</li>
+        <li><span class="pl-dot" style="background:#1877f2"></span>Facebook</li>
+        <li><span class="pl-dot" style="background:#1ab7ea"></span>Vimeo</li>
+        <li><span class="pl-dot" style="background:#010101"></span>TikTok</li>
+        <li><span class="pl-dot" style="background:#1ed760"></span>Spotify</li>
+        <li><span class="pl-dot" style="background:#ff5500"></span>SoundCloud</li>
+      </ul>
+      <div class="formats-list">
+        <div class="col-label" style="margin-top:24px">Output Formats</div>
+        <div class="format-item">Gutenberg Block</div>
+        <div class="format-item">Classic Editor</div>
+        <div class="format-item">Shortcode</div>
+        <div class="format-item">Raw HTML</div>
+      </div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="col-right">
+      <div class="input-section-title">Paste your URL<br>below to begin.</div>
+      <div class="input-section-sub">Works with video links, reels, tweets, podcasts, and more. No account required.</div>
+
+      <label class="url-field-label" for="urlInput">// Your link</label>
+      <input class="url-field" type="url" id="urlInput" placeholder="https://youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+
+      <div class="detect-strip" id="detectStrip">
+        <span id="detectIcon"></span>
+        <span>Detected: <strong id="detectName"></strong></span>
+        <span style="margin-left:auto;font-size:10px;opacity:0.7" id="detectUrl"></span>
+      </div>
+      <div class="error-strip" id="errorStrip"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="generate()">Generate Embed →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-wrap" id="outputWrap">
+    <div class="output-masthead">
+      <div class="out-title">Embed Codes — Ready to Use</div>
+      <div class="out-meta" id="outMeta"></div>
+    </div>
+
+    <div class="tab-strip">
+      <button class="tab-btn active" onclick="switchTab('gutenberg', this)">Gutenberg</button>
+      <button class="tab-btn" onclick="switchTab('classic', this)">Classic</button>
+      <button class="tab-btn" onclick="switchTab('shortcode', this)">Shortcode</button>
+      <button class="tab-btn" onclick="switchTab('html', this)">Raw HTML</button>
+    </div>
+
+    <div class="code-panel active" id="tab-gutenberg">
+      <pre id="code-gutenberg"></pre>
+      <div class="copy-bar">
+        <span class="copy-hint">Paste into WordPress → Code Editor</span>
+        <button class="copy-btn" onclick="copyCode('gutenberg', this)">Copy</button>
+      </div>
+    </div>
+    <div class="code-panel" id="tab-classic">
+      <pre id="code-classic"></pre>
+      <div class="copy-bar">
+        <span class="copy-hint">Paste into Classic Editor → Text tab</span>
+        <button class="copy-btn" onclick="copyCode('classic', this)">Copy</button>
+      </div>
+    </div>
+    <div class="code-panel" id="tab-shortcode">
+      <pre id="code-shortcode"></pre>
+      <div class="copy-bar">
+        <span class="copy-hint">Works in any shortcode-enabled field</span>
+        <button class="copy-btn" onclick="copyCode('shortcode', this)">Copy</button>
+      </div>
+    </div>
+    <div class="code-panel" id="tab-html">
+      <pre id="code-html"></pre>
+      <div class="copy-bar">
+        <span class="copy-hint">Use in Custom HTML block or theme templates</span>
+        <button class="copy-btn" onclick="copyCode('html', this)">Copy</button>
+      </div>
+    </div>
+
+    <div class="preview-section">
+      <div class="preview-hd">Live Preview</div>
+      <div class="preview-bd" id="previewBd">
+        <div class="preview-placeholder">Preview loads here</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ornament">— ✦ —</div>
+</div>
+
+<script>
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IE', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+document.getElementById('urlInput').addEventListener('input', function() {
+  const p = detectPlatform(this.value.trim());
+  if (p) showDetect(p, this.value.trim()); else hideDetect();
+  hideError();
+});
+document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+
+function detectPlatform(url) {
+  const map = [
+    { name:'YouTube', icon:'▶', r:/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]+)/ },
+    { name:'Instagram', icon:'◉', r:/instagram\.com\/(p|reel|tv)\/([a-zA-Z0-9_-]+)/ },
+    { name:'Twitter / X', icon:'✕', r:/(?:twitter\.com|x\.com)\/\w+\/status\/\d+/ },
+    { name:'Facebook', icon:'f', r:/facebook\.com/ },
+    { name:'Vimeo', icon:'◈', r:/vimeo\.com\/\d+/ },
+    { name:'TikTok', icon:'♪', r:/tiktok\.com\/@[\w.]+\/video\/\d+/ },
+    { name:'Spotify', icon:'♫', r:/open\.spotify\.com\/(track|album|playlist|episode|show)\/[a-zA-Z0-9]+/ },
+    { name:'SoundCloud', icon:'☁', r:/soundcloud\.com\/[\w-]+\/[\w-]+/ },
+  ];
+  return map.find(p => p.r.test(url)) || null;
+}
+
+function showDetect(p, url) {
+  document.getElementById('detectIcon').textContent = p.icon;
+  document.getElementById('detectName').textContent = p.name;
+  document.getElementById('detectUrl').textContent = url.length > 38 ? url.slice(0,38)+'…' : url;
+  document.getElementById('detectStrip').classList.add('show');
+}
+function hideDetect() { document.getElementById('detectStrip').classList.remove('show'); }
+function showError(m) { const e = document.getElementById('errorStrip'); e.textContent = m; e.classList.add('show'); }
+function hideError() { document.getElementById('errorStrip').classList.remove('show'); }
+
+function generate() {
+  hideError();
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { showError('Please enter a URL first.'); return; }
+  const codes = buildEmbedCodes(url);
+  if (!codes) { showError("This URL isn't supported. Try YouTube, Instagram, Twitter/X, Facebook, Vimeo, TikTok, Spotify, or SoundCloud."); return; }
+
+  document.getElementById('code-gutenberg').textContent = codes.gutenberg;
+  document.getElementById('code-classic').textContent = codes.classic;
+  document.getElementById('code-shortcode').textContent = codes.shortcode;
+  document.getElementById('code-html').textContent = codes.html;
+  const p = detectPlatform(url);
+  document.getElementById('outMeta').textContent = p ? 'Source: ' + p.name : '';
+  document.getElementById('previewBd').innerHTML = codes.previewHtml || '<div class="preview-placeholder">Embed generated — paste into WordPress to preview.</div>';
+
+  const out = document.getElementById('outputWrap');
+  out.classList.add('visible');
+  setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 50);
+}
+
+function buildEmbedCodes(url) {
+  let m;
+
+  m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]+)/);
+  if (m) {
+    const id = m[1], eu = `https://www.youtube.com/embed/${id}`;
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${url}","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->\n<figure class="wp-block-embed is-type-video is-provider-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio">\n  <div class="wp-block-embed__wrapper">\n    ${url}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: url,
+      shortcode: `[embed width="560" height="315"]${url}[/embed]`,
+      html: `<figure class="wp-block-embed">\n  <div class="wp-block-embed__wrapper">\n    <iframe width="560" height="315" src="${eu}" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>\n  </div>\n</figure>`,
+      previewHtml: `<iframe width="100%" height="315" src="${eu}" frameborder="0" allowfullscreen></iframe>`,
+    };
+  }
+
+  m = url.match(/vimeo\.com\/(\d+)/);
+  if (m) {
+    const id = m[1], eu = `https://player.vimeo.com/video/${id}`;
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${url}","type":"video","providerNameSlug":"vimeo","responsive":true} -->\n<figure class="wp-block-embed is-type-video is-provider-vimeo">\n  <div class="wp-block-embed__wrapper">\n    ${url}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: url,
+      shortcode: `[embed width="640" height="360"]${url}[/embed]`,
+      html: `<iframe src="${eu}" width="640" height="360" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`,
+      previewHtml: `<iframe src="${eu}" width="100%" height="315" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`,
+    };
+  }
+
+  m = url.match(/(?:twitter\.com|x\.com)\/(\w+)\/status\/(\d+)/);
+  if (m) {
+    const cu = url.replace('x.com','twitter.com');
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${cu}","type":"rich","providerNameSlug":"twitter","responsive":true} -->\n<figure class="wp-block-embed is-type-rich is-provider-twitter">\n  <div class="wp-block-embed__wrapper">\n    ${cu}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: cu,
+      shortcode: `[embed]${cu}[/embed]`,
+      html: `<blockquote class="twitter-tweet"><a href="${cu}">Loading tweet…</a></blockquote>\n<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"><\/script>`,
+      previewHtml: `<div style="text-align:center;padding:20px;font-family:monospace;font-size:13px;color:#8c7b6b">🐦 Twitter/X oEmbed renders in WordPress.<br><a href="${cu}" target="_blank" style="color:#1a3a5c">View tweet →</a></div>`,
+    };
+  }
+
+  m = url.match(/instagram\.com\/(p|reel|tv)\/([a-zA-Z0-9_-]+)/);
+  if (m) {
+    const cu = url.split('?')[0].replace(/\/$/, '') + '/';
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${cu}","type":"rich","providerNameSlug":"instagram","responsive":true} -->\n<figure class="wp-block-embed is-type-rich is-provider-instagram">\n  <div class="wp-block-embed__wrapper">\n    ${cu}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: cu,
+      shortcode: `[embed]${cu}[/embed]`,
+      html: `<blockquote class="instagram-media" data-instgrm-permalink="${cu}" data-instgrm-version="14" style="max-width:540px;width:100%;"></blockquote>\n<script async src="//www.instagram.com/embed.js"><\/script>`,
+      previewHtml: `<div style="text-align:center;padding:20px;font-family:monospace;font-size:13px;color:#8c7b6b">📸 Instagram oEmbed renders in WordPress.<br><a href="${cu}" target="_blank" style="color:#1a3a5c">View on Instagram →</a></div>`,
+    };
+  }
+
+  m = url.match(/tiktok\.com\/@([\w.]+)\/video\/(\d+)/);
+  if (m) {
+    const id = m[2];
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${url}","type":"video","providerNameSlug":"tiktok","responsive":true} -->\n<figure class="wp-block-embed is-type-video is-provider-tiktok">\n  <div class="wp-block-embed__wrapper">\n    ${url}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: url,
+      shortcode: `[embed]${url}[/embed]`,
+      html: `<blockquote class="tiktok-embed" cite="${url}" data-video-id="${id}" style="max-width:605px;min-width:325px;">\n  <section></section>\n</blockquote>\n<script async src="https://www.tiktok.com/embed.js"><\/script>`,
+      previewHtml: `<div style="text-align:center;padding:20px;font-family:monospace;font-size:13px;color:#8c7b6b">🎵 TikTok embed renders with JS widget.<br><a href="${url}" target="_blank" style="color:#1a3a5c">View on TikTok →</a></div>`,
+    };
+  }
+
+  m = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+  if (m) {
+    const type = m[1], id = m[2], eu = `https://open.spotify.com/embed/${type}/${id}`;
+    const h = (type==='track'||type==='episode') ? '152' : '352';
+    const iframe = `<iframe src="${eu}" width="100%" height="${h}" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`;
+    return {
+      gutenberg: `<!-- wp:html -->\n${iframe}\n<!-- /wp:html -->`,
+      classic: iframe, shortcode: `[embed]${url}[/embed]`, html: iframe,
+      previewHtml: `<iframe src="${eu}" width="100%" height="${h}" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`,
+    };
+  }
+
+  m = url.match(/soundcloud\.com\/([\w-]+\/[\w-]+)/);
+  if (m) {
+    const eu = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true`;
+    const iframe = `<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="${eu}"></iframe>`;
+    return { gutenberg: `<!-- wp:html -->\n${iframe}\n<!-- /wp:html -->`, classic: iframe, shortcode: `[embed]${url}[/embed]`, html: iframe, previewHtml: iframe };
+  }
+
+  if (/facebook\.com/.test(url)) {
+    return {
+      gutenberg: `<!-- wp:embed {"url":"${url}","type":"video","providerNameSlug":"facebook","responsive":true} -->\n<figure class="wp-block-embed is-type-video is-provider-facebook">\n  <div class="wp-block-embed__wrapper">\n    ${url}\n  </div>\n</figure>\n<!-- /wp:embed -->`,
+      classic: url, shortcode: `[embed]${url}[/embed]`,
+      html: `<div id="fb-root"></div>\n<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v18.0"><\/script>\n<div class="fb-video" data-href="${url}" data-width="auto"></div>`,
+      previewHtml: `<div style="text-align:center;padding:20px;font-family:monospace;font-size:13px;color:#8c7b6b">📘 Facebook renders with FB JS SDK.<br><a href="${url}" target="_blank" style="color:#1a3a5c">View on Facebook →</a></div>`,
+    };
+  }
+
+  return null;
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function copyCode(tab, btn) {
+  navigator.clipboard.writeText(document.getElementById('code-' + tab).textContent).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
